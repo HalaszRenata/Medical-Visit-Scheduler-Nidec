@@ -1,9 +1,22 @@
 """
-External Service Clients
+External Services Infrastructure Module
 
-Manages integrations with external services including:
-- Microsoft Graph API for email and calendar
-- Azure Entra ID for authentication
+Manages all external service integrations:
+- Microsoft Graph API (Email, Calendar, User data)
+- Azure authentication
 
-These clients abstract the complexity of external APIs.
+Exports the public API for external services.
 """
+
+from .graph_email_client import (
+    EmailMessage,
+    GraphEmailClient,
+    get_graph_email_client
+)
+
+__all__ = [
+    # Graph API Email
+    'EmailMessage',
+    'GraphEmailClient',
+    'get_graph_email_client'
+]

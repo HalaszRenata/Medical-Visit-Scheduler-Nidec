@@ -11,12 +11,9 @@ The factory pattern allows creating multiple app instances for different purpose
 
 from flask import Flask
 from flask_cors import CORS
-from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
 
-# Initialize Flask extensions
-db = SQLAlchemy()
-migrate = Migrate()
+# Database extensions (imported from infrastructure module)
+from app.infrastructure.database import db, migrate
 
 
 def create_app(config_name='development'):
@@ -95,11 +92,20 @@ def _initialize_extensions(app: Flask) -> None:
     Args:
         app: Flask application instance
     """
-    # Initialize SQLAlchemy ORM
-    db.init_app(app)
+    from app.infrastructure.database import (
+        init_db_with_flask,
+        init_db_cli_commands,
+        register_db_shutdown
+    )
     
-    # Initialize Alembic for database migrations
-    migrate.init_app(app, db)
+    # Initialize SQLAlchemy ORM and Alembic for database migrations
+    init_db_with_flask(app)
+    
+    # Register database management CLI commands
+    init_db_cli_commands(app)
+    
+    # Register database shutdown handlers
+    register_db_shutdown(app)
     
     # Configure CORS (Cross-Origin Resource Sharing)
     CORS(
